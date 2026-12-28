@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Архитектура" />
+  <meta name="theme-color" content="#0f172a" id="metaThemeColor" />
+  <title>История архитектуры — Карточки</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #151e32;
+      --bg-card: #1a253d;
+      --bg-chip: #23304e;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.18);
+      --orange: #f59e0b;
+      --orange-soft: rgba(245, 158, 11, 0.18);
+      --red: #ef4444;
+      --red-badge: #e11d48;
+      --blue-badge: #2563eb;
+      --img-bg: #ffffff;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-chip: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.09);
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.12);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.13);
+      --orange: #d97706;
+      --orange-soft: rgba(217, 119, 6, 0.14);
+      --red: #dc2626;
+      --img-bg: #f8fafc;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: calc(8px + var(--safe-top));
+      padding-bottom: calc(74px + var(--safe-bottom));
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px 8px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin: 1px 0 0;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      padding: 0;
+      transition: transform 0.12s ease, background 0.15s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Filter strip */
+    .filters-wrap {
+      padding: 0 14px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 2px;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(99, 102, 241, 0.32);
+    }
+
+    .chip.chip-s.active {
+      background: var(--red-badge);
+      border-color: var(--red-badge);
+      box-shadow: 0 3px 10px rgba(225, 29, 72, 0.32);
+    }
+
+    .chip.chip-e.active {
+      background: var(--blue-badge);
+      border-color: var(--blue-badge);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.32);
+    }
+
+    .chip .dot-s {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--red-badge);
+    }
+    .chip.active .dot-s, .chip.active .dot-e {
+      background: #fff;
+    }
+    .chip .dot-e {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--blue-badge);
+    }
+
+    /* Segmented front-mode bar */
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      margin: 0 14px 8px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 0 14px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* Progress bar */
+    .deck-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-pills {
+      display: flex;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .pill-know { color: var(--green); }
+    .pill-learn { color: var(--orange); }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-chip);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #a855f7);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* Flashcard Stage */
+    .card-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 350px;
+      max-height: 520px;
+      position: relative;
+      perspective: 1200px;
+      -webkit-perspective: 1200px;
+      margin-bottom: 12px;
+    }
+
+    .flashcard-mover {
+      width: 100%;
+      height: 100%;
+      min-height: 350px;
+      flex: 1;
+      display: flex;
+      position: relative;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      will-change: transform;
+    }
+
+    .flashcard-mover.dragging {
+      transition: none;
+    }
+
+    .flashcard-inner {
+      width: 100%;
+      flex: 1;
+      position: relative;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .card-front {
+      opacity: 1;
+      transform: scale(1);
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .card-back {
+      opacity: 0;
+      transform: scale(0.96);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .flashcard-inner.flipped .card-front {
+      opacity: 0;
+      transform: scale(0.96);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .flashcard-inner.flipped .card-back {
+      opacity: 1;
+      transform: scale(1);
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .swipe-stamp {
+      position: absolute;
+      top: 18px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      border: 2.5px solid;
+    }
+
+    .stamp-know {
+      left: 18px;
+      color: var(--green);
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.14);
+      transform: rotate(-10deg);
+    }
+
+    .stamp-learn {
+      right: 18px;
+      color: var(--orange);
+      border-color: var(--orange);
+      background: rgba(245, 158, 11, 0.14);
+      transform: rotate(10deg);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-num-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-chip);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .badges-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-se {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .badge-s { background: var(--red-badge); }
+    .badge-e { background: var(--blue-badge); }
+
+    .star-btn {
+      border: none;
+      background: var(--bg-chip);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .star-btn.starred {
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.16);
+    }
+
+    /* Card Visuals */
+    .card-images {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0;
+      width: 100%;
+    }
+
+    .card-images.two-imgs .img-box {
+      width: calc(50% - 4px);
+    }
+
+    .card-images.one-img .img-box {
+      width: 100%;
+    }
+
+    .img-box {
+      height: 100%;
+      max-height: 260px;
+      background: var(--img-bg);
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .card-back .img-box {
+      max-height: 175px;
+    }
+
+    .img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .front-text-prompt {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .front-text-prompt .epoch-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+
+    .front-text-prompt h2 {
+      font-size: 23px;
+      line-height: 1.25;
+      margin: 0 0 10px;
+    }
+
+    .card-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .flip-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .zoom-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-chip);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Back info */
+    .answer-block {
+      text-align: center;
+      padding: 4px 2px 6px;
+    }
+
+    .answer-epoch {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .answer-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.22;
+      margin: 0 0 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .answer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .meta-tag {
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-chip);
+      padding: 5px 10px;
+      border-radius: 9px;
+      color: var(--text);
+    }
+
+    /* Controls below flashcard */
+    .card-controls {
+      display: grid;
+      grid-template-columns: 1fr 46px 46px 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .ctrl-btn {
+      height: 48px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-elev);
+      transition: transform 0.1s ease;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-learn {
+      background: var(--orange-soft);
+      color: var(--orange);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-know {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    /* Complete / Empty Box */
+    .state-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 18px;
+      text-align: center;
+      margin: auto 0;
+      box-shadow: var(--shadow);
+    }
+
+    .state-card .big-emoji {
+      font-size: 44px;
+      margin-bottom: 10px;
+    }
+
+    .state-card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .state-card p {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    /* QUIZ VIEW */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .quiz-mode-select {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .streak-badge {
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--orange-soft);
+      color: var(--orange);
+      padding: 5px 10px;
+      border-radius: 99px;
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+    }
+
+    .quiz-visual {
+      display: flex;
+      gap: 8px;
+      height: 185px;
+      margin: 8px 0;
+    }
+
+    .quiz-visual .img-box {
+      flex: 1;
+      height: 100%;
+    }
+
+    .quiz-prompt-title {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      margin: 6px 0 4px;
+    }
+
+    .quiz-question-label {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.14s ease;
+    }
+
+    .opt-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .opt-btn.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .opt-sub {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* MATCH GAME VIEW */
+    .match-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    .match-tile {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      min-height: 106px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      transition: transform 0.15s ease, opacity 0.22s ease, border-color 0.15s;
+      overflow: hidden;
+    }
+
+    .match-tile img {
+      max-width: 100%;
+      max-height: 88px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: var(--img-bg);
+      padding: 3px;
+    }
+
+    .match-tile .tile-meta {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .match-tile.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: scale(0.97);
+    }
+
+    .match-tile.matched {
+      border-color: var(--green);
+      background: var(--green-soft);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.85);
+    }
+
+    .match-tile.wrong {
+      border-color: var(--red);
+      animation: shake 0.32s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* LIST / CHEATSHEET VIEW */
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 36px 11px 36px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      font-size: 14.5px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      padding: 4px 6px;
+      display: none;
+    }
+
+    .list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-divider {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 10px 4px 2px;
+      text-transform: uppercase;
+    }
+
+    .list-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .list-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 11px;
+      background: var(--img-bg);
+      padding: 3px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .list-thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .list-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .list-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 3px;
+    }
+
+    .list-num {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .list-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .list-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Bottom Navigation Tab Bar */
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      padding: 6px 10px calc(6px + var(--safe-bottom));
+      display: flex;
+      justify-content: space-around;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .tab-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 12px;
+    }
+
+    .tab-item .tab-ic {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .tab-item.active {
+      color: var(--accent);
+    }
+
+    /* Modals (Zoom & Settings) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.88);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      padding: calc(12px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .zoom-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .zoom-title {
+      font-size: 15px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .zoom-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .zoom-body {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+
+    .zoom-img-wrap {
+      background: #fff;
+      padding: 8px;
+      border-radius: 14px;
+      max-width: 100%;
+      transition: transform 0.15s ease;
+    }
+
+    .zoom-img-wrap img {
+      max-width: 100%;
+      max-height: 68dvh;
+      display: block;
+      object-fit: contain;
+    }
+
+    .zoom-img-wrap.zoomed img {
+      max-width: 190vw;
+      max-height: none;
+    }
+
+    .zoom-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .sheet-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      max-width: 480px;
+      width: 100%;
+      margin: auto;
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+
+    .sheet-box h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .ios-tip {
+      background: var(--accent-soft);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 10px 0 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🏛️</div>
+        <div class="brand-text">
+          <h1>История архитектуры</h1>
+          <p id="headerSub">140 памятников · Шпаргалка С / Э</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnShuffle" title="Перемешать карточки">🔀</button>
+        <button class="icon-btn" id="btnTheme" title="Сменить тему">☀️</button>
+        <button class="icon-btn" id="btnSettings" title="Офлайн и настройки">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Global Tag & Epoch Filters -->
+    <div class="filters-wrap">
+      <div class="chips-row" id="tagChips">
+        <button class="chip active" data-tag="all">Все <span id="cntAll">140</span></button>
+        <button class="chip chip-s" data-tag="s"><span class="dot-s"></span> С <span id="cntS"></span></button>
+        <button class="chip chip-e" data-tag="e"><span class="dot-e"></span> Э <span id="cntE"></span></button>
+        <button class="chip" data-tag="se">С или Э <span id="cntSE"></span></button>
+        <button class="chip" data-tag="learn">Повторить <span id="cntLearn">0</span></button>
+        <button class="chip" data-tag="star">★ Избранное <span id="cntStar">0</span></button>
+      </div>
+      <div class="chips-row" id="epochChips"></div>
+    </div>
+
+    <!-- Front-side Display Mode (applies to Flashcards & Quiz) -->
+    <div class="seg-bar" id="frontModeBar">
+      <button class="seg-btn active" data-fmode="photo">Только фото</button>
+      <button class="seg-btn" data-fmode="both">Фото + План</button>
+      <button class="seg-btn" data-fmode="plan">План/схема</button>
+      <button class="seg-btn" data-fmode="text">По названию</button>
+    </div>
+
+    <!-- VIEW 1: FLASHCARDS -->
+    <main class="view active" id="viewCards">
+      <div class="deck-status">
+        <span id="cardCounter">1 из 140</span>
+        <div class="stat-pills">
+          <span class="pill-learn">✗ <span id="deckLearnCnt">0</span></span>
+          <span class="pill-know">✓ <span id="deckKnowCnt">0</span></span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="cardProgress" style="width: 0%"></div>
+      </div>
+
+      <div class="card-stage" id="cardStage">
+        <div class="flashcard-mover" id="cardMover">
+          <div class="swipe-stamp stamp-know" id="stampKnow">ЗНАЮ ✓</div>
+          <div class="swipe-stamp stamp-learn" id="stampLearn">УЧИТЬ ✗</div>
+          <div class="flashcard-inner" id="cardInner">
+            <!-- FRONT -->
+            <div class="card-face card-front" id="cardFront">
+              <div class="card-top">
+                <span class="card-num-pill" id="frontNum">#1</span>
+                <div class="badges-group" id="frontBadges"></div>
+                <button class="star-btn" id="frontStarBtn" aria-label="В избранное">☆</button>
+              </div>
+              <div id="frontContent" style="flex:1;min-height:0;display:flex;flex-direction:column;"></div>
+              <div class="card-footer-row">
+                <span class="flip-hint">Нажми, чтобы перевернуть</span>
+                <button class="zoom-pill" id="frontZoomBtn">🔍 Крупно</button>
+              </div>
+            </div>
+
+            <!-- BACK -->
+            <div class="card-face card-back" id="cardBack">
+              <div class="card-top">
+                <span class="card-num-pill" id="backNum">#1</span>
+                <div class="badges-group" id="backBadges"></div>
+                <button class="star-btn" id="backStarBtn" aria-label="В избранное">☆</button>
+              </div>
+              <div class="answer-block">
+                <div class="answer-epoch" id="backEpoch">ЕГИПЕТ</div>
+                <h2 class="answer-title" id="backTitle">Название</h2>
+                <div class="answer-meta">
+                  <span class="meta-tag" id="backPlace">📍 Место</span>
+                  <span class="meta-tag" id="backDate">⏳ Дата</span>
+                </div>
+              </div>
+              <div class="card-images" id="backImages"></div>
+              <div class="card-footer-row">
+                <span class="flip-hint">Свайп: ← Учить · Знаю →</span>
+                <button class="zoom-pill" id="backZoomBtn">🔍 План / фото</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-controls" id="cardControls">
+        <button class="ctrl-btn btn-learn" id="btnMarkLearn">✗ Ещё учить</button>
+        <button class="ctrl-btn" id="btnPrevCard" title="Назад">↺</button>
+        <button class="ctrl-btn" id="btnFlipCard" title="Перевернуть">🔄</button>
+        <button class="ctrl-btn btn-know" id="btnMarkKnow">✓ Знаю</button>
+      </div>
+
+      <div class="state-card" id="deckCompleteBox" style="display:none;"></div>
+    </main>
+
+    <!-- VIEW 2: QUIZ -->
+    <section class="view" id="viewQuiz">
+      <div class="quiz-topbar">
+        <select class="quiz-mode-select" id="quizTypeSelect">
+          <option value="title">Угадать памятник по виду</option>
+          <option value="meta">Угадать место и датировку</option>
+          <option value="mix">Микс (название + датировка)</option>
+        </select>
+        <span class="streak-badge">🔥 Серия: <span id="quizStreak">0</span></span>
+      </div>
+      <div id="quizBody"></div>
+    </section>
+
+    <!-- VIEW 3: MATCH -->
+    <section class="view" id="viewMatch">
+      <div class="match-header">
+        <span>⏱ Время: <span id="matchTimer">0.0</span> с</span>
+        <span id="matchBest">🏆 Рекорд: —</span>
+        <button class="zoom-pill" id="btnNewMatch">🔄 Заново</button>
+      </div>
+      <div class="match-grid" id="matchGrid"></div>
+      <div class="state-card" id="matchDoneBox" style="display:none;"></div>
+    </section>
+
+    <!-- VIEW 4: LIST / CHEATSHEET -->
+    <section class="view" id="viewList">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Поиск: Парфенон, Рим, V в., 76..." />
+        <button class="search-clear" id="searchClear">✕</button>
+      </div>
+      <div class="list-container" id="listContainer"></div>
+    </section>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tabbar">
+    <button class="tab-item active" data-tab="Cards">
+      <span class="tab-ic">🗂️</span>
+      <span>Карточки</span>
+    </button>
+    <button class="tab-item" data-tab="Quiz">
+      <span class="tab-ic">🎯</span>
+      <span>Тест</span>
+    </button>
+    <button class="tab-item" data-tab="Match">
+      <span class="tab-ic">🧩</span>
+      <span>Пары</span>
+    </button>
+    <button class="tab-item" data-tab="List">
+      <span class="tab-ic">📖</span>
+      <span>Шпаргалка</span>
+    </button>
+  </nav>
+
+  <!-- Zoom / Detail Modal -->
+  <div class="modal-backdrop" id="zoomModal">
+    <div class="zoom-header">
+      <div class="zoom-title" id="zoomTitle">Просмотр</div>
+      <button class="zoom-close" id="zoomClose">✕</button>
+    </div>
+    <div class="zoom-body" id="zoomBody"></div>
+    <div class="zoom-tabs" id="zoomTabs"></div>
+  </div>
+
+  <!-- Settings & Offline Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="sheet-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <h3 style="margin:0;">⚙️ Настройки и iPhone</h3>
+        <button class="icon-btn" id="settingsClose">✕</button>
+      </div>
+
+      <div class="ios-tip">
+        <strong>📲 Как добавить на экран «Домой» на iPhone:</strong><br/>
+        В Safari нажми кнопку <strong>«Поделиться»</strong> (квадрат со стрелкой вверх внизу) → выбери <strong>«На экран „Домой“»</strong>. Приложение откроется на весь экран как родное и будет работать без интернета!
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:700;font-size:14.5px;">📥 Офлайн-доступ (все 240 картинок)</div>
+          <div style="font-size:12px;color:var(--text-muted);" id="offlineStatus">Сохранить фото и планы в память телефона (~11 МБ)</div>
+        </div>
+        <button class="zoom-pill" id="btnDownloadOffline">Скачать</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:700;font-size:14.5px;">📊 Твой прогресс</div>
+          <div style="font-size:12px;color:var(--text-muted);" id="progressSummary">Выучено: 0 из 140</div>
+        </div>
+        <button class="zoom-pill" id="btnResetProgress" style="color:var(--red);">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      const ALL_CARDS = window.ARCH_CARDS || [];
+      const STORAGE_KEY = 'arch_quiz_state_v1';
+
+      // Persistent state
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) { saved = {}; }
+
+      const state = {
+        theme: saved.theme || 'dark',
+        tagFilter: 'all',     // all | s | e | se | learn | star
+        epochFilter: 'all',   // all | SECTION NAME
+        frontMode: saved.frontMode || 'photo', // photo | both | plan | text
+        activeTab: 'Cards',
+        known: new Set(saved.known || []),
+        learning: new Set(saved.learning || []),
+        starred: new Set(saved.starred || []),
+        bestMatch: saved.bestMatch || null,
+        deck: [],
+        deckIdx: 0,
+        flipped: false,
+        shuffled: false,
+        quizStreak: 0,
+        quizCurrent: null,
+        quizAnswered: false
+      };
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            theme: state.theme,
+            frontMode: state.frontMode,
+            known: Array.from(state.known),
+            learning: Array.from(state.learning),
+            starred: Array.from(state.starred),
+            bestMatch: state.bestMatch
+          }));
+        } catch (e) {}
+      }
+
+      // Theme
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('btnTheme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+        document.getElementById('metaThemeColor').setAttribute('content', state.theme === 'dark' ? '#0b1120' : '#f1f5f9');
+      }
+      applyTheme();
+
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        persist();
+      });
+
+      // Build Epoch Chips
+      const epochs = [];
+      const epochCounts = {};
+      ALL_CARDS.forEach(c => {
+        if (!epochCounts[c.section]) {
+          epochs.push(c.section);
+          epochCounts[c.section] = 0;
+        }
+        epochCounts[c.section]++;
+      });
+
+      const epochChipsEl = document.getElementById('epochChips');
+      function renderEpochChips() {
+        let html = `<button class="chip ${state.epochFilter === 'all' ? 'active' : ''}" data-epoch="all">Все эпохи</button>`;
+        epochs.forEach(ep => {
+          const shortEp = ep.charAt(0) + ep.slice(1).toLowerCase();
+          html += `<button class="chip ${state.epochFilter === ep ? 'active' : ''}" data-epoch="${ep}">${shortEp} (${epochCounts[ep]})</button>`;
+        });
+        epochChipsEl.innerHTML = html;
+      }
+      renderEpochChips();
+
+      epochChipsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        state.epochFilter = btn.dataset.epoch;
+        renderEpochChips();
+        onFilterChanged();
+      });
+
+      // Tag Filter Counts & Clicks
+      function updateFilterCounts() {
+        document.getElementById('cntAll').textContent = ALL_CARDS.length;
+        document.getElementById('cntS').textContent = ALL_CARDS.filter(c => c.s).length;
+        document.getElementById('cntE').textContent = ALL_CARDS.filter(c => c.e).length;
+        document.getElementById('cntSE').textContent = ALL_CARDS.filter(c => c.s || c.e).length;
+        document.getElementById('cntLearn').textContent = state.learning.size;
+        document.getElementById('cntStar').textContent = state.starred.size;
+        document.getElementById('progressSummary').textContent =
+          `Знаю: ${state.known.size} · Повторить: ${state.learning.size} · Избранное: ${state.starred.size}`;
+      }
+      updateFilterCounts();
+
+      document.getElementById('tagChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        state.tagFilter = btn.dataset.tag;
+        document.querySelectorAll('#tagChips .chip').forEach(el => el.classList.toggle('active', el === btn));
+        onFilterChanged();
+      });
+
+      // Front Mode Bar
+      function syncFrontModeUI() {
+        document.querySelectorAll('#frontModeBar .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.fmode === state.frontMode);
+        });
+      }
+      syncFrontModeUI();
+
+      document.getElementById('frontModeBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.frontMode = btn.dataset.fmode;
+        syncFrontModeUI();
+        persist();
+        if (state.activeTab === 'Cards') renderCurrentCard();
+        if (state.activeTab === 'Quiz') nextQuizQuestion();
+      });
+
+      function getFilteredCards() {
+        return ALL_CARDS.filter(c => {
+          if (state.epochFilter !== 'all' && c.section !== state.epochFilter) return false;
+          if (state.tagFilter === 's' && !c.s) return false;
+          if (state.tagFilter === 'e' && !c.e) return false;
+          if (state.tagFilter === 'se' && !(c.s || c.e)) return false;
+          if (state.tagFilter === 'learn' && !state.learning.has(c.id)) return false;
+          if (state.tagFilter === 'star' && !state.starred.has(c.id)) return false;
+          return true;
+        });
+      }
+
+      function shuffleArray(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function rebuildDeck(keepOrder) {
+        let list = getFilteredCards();
+        if (state.shuffled && !keepOrder) list = shuffleArray(list);
+        state.deck = list;
+        state.deckIdx = 0;
+        state.flipped = false;
+      }
+
+      function onFilterChanged() {
+        rebuildDeck(false);
+        if (state.activeTab === 'Cards') renderCurrentCard();
+        if (state.activeTab === 'Quiz') nextQuizQuestion();
+        if (state.activeTab === 'Match') startMatchGame();
+        if (state.activeTab === 'List') renderList();
+      }
+
+      document.getElementById('btnShuffle').addEventListener('click', () => {
+        state.shuffled = true;
+        state.deck = shuffleArray(getFilteredCards());
+        state.deckIdx = 0;
+        state.flipped = false;
+        if (state.activeTab === 'Cards') renderCurrentCard();
+        if (state.activeTab === 'Quiz') nextQuizQuestion();
+        if (state.activeTab === 'Match') startMatchGame();
+      });
+
+      // Helper: pick images for front mode
+      function getFrontImages(card) {
+        if (state.frontMode === 'photo') return [card.imgs[0]];
+        if (state.frontMode === 'plan') return [card.imgs[card.imgs.length > 1 ? 1 : 0]];
+        return card.imgs;
+      }
+
+      function renderBadgesHTML(card) {
+        let h = '';
+        if (card.s) h += `<span class="badge-se badge-s" title="Метка С">С</span>`;
+        if (card.e) h += `<span class="badge-se badge-e" title="Метка Э">Э</span>`;
+        return h;
+      }
+
+      // ================= FLASHCARDS =================
+      const cardStage = document.getElementById('cardStage');
+      const cardControls = document.getElementById('cardControls');
+      const deckCompleteBox = document.getElementById('deckCompleteBox');
+      const cardInner = document.getElementById('cardInner');
+      const cardMover = document.getElementById('cardMover');
+
+      function renderCurrentCard() {
+        updateFilterCounts();
+        const deck = state.deck;
+
+        if (deck.length === 0) {
+          cardStage.style.display = 'none';
+          cardControls.style.display = 'none';
+          deckCompleteBox.style.display = 'block';
+          document.getElementById('cardCounter').textContent = '0 карточек';
+          document.getElementById('cardProgress').style.width = '0%';
+          deckCompleteBox.innerHTML = `
+            <div class="big-emoji">🔍</div>
+            <h2>Нет карточек в этом фильтре</h2>
+            <p>Попробуй выбрать другой раздел или сбросить фильтр меток.</p>
+            <button class="primary-btn" id="btnResetFilters">Показать все 140 памятников</button>
+          `;
+          document.getElementById('btnResetFilters').onclick = () => {
+            state.tagFilter = 'all';
+            state.epochFilter = 'all';
+            document.querySelectorAll('#tagChips .chip').forEach(el => el.classList.toggle('active', el.dataset.tag === 'all'));
+            renderEpochChips();
+            onFilterChanged();
+          };
+          return;
+        }
+
+        if (state.deckIdx >= deck.length) {
+          cardStage.style.display = 'none';
+          cardControls.style.display = 'none';
+          deckCompleteBox.style.display = 'block';
+          document.getElementById('cardCounter').textContent = `${deck.length} из ${deck.length}`;
+          document.getElementById('cardProgress').style.width = '100%';
+
+          const learnInDeck = deck.filter(c => state.learning.has(c.id));
+          deckCompleteBox.innerHTML = `
+            <div class="big-emoji">🎉</div>
+            <h2>Колода пройдена!</h2>
+            <p>Знаю: <strong>${deck.length - learnInDeck.length}</strong> · На повторение: <strong>${learnInDeck.length}</strong></p>
+            ${learnInDeck.length > 0 ? `<button class="primary-btn" id="btnRepeatWeak">Повторить сложные (${learnInDeck.length})</button>` : ''}
+            <button class="${learnInDeck.length > 0 ? 'secondary-btn' : 'primary-btn'}" id="btnRestartDeck">Пройти колоду заново</button>
+          `;
+          const btnWeak = document.getElementById('btnRepeatWeak');
+          if (btnWeak) {
+            btnWeak.onclick = () => {
+              state.deck = shuffleArray(learnInDeck);
+              state.deckIdx = 0;
+              state.flipped = false;
+              renderCurrentCard();
+            };
+          }
+          document.getElementById('btnRestartDeck').onclick = () => {
+            state.deck = shuffleArray(getFilteredCards());
+            state.deckIdx = 0;
+            state.flipped = false;
+            renderCurrentCard();
+          };
+          return;
+        }
+
+        cardStage.style.display = 'flex';
+        cardControls.style.display = 'grid';
+        deckCompleteBox.style.display = 'none';
+
+        const card = deck[state.deckIdx];
+        document.getElementById('cardCounter').textContent = `${state.deckIdx + 1} из ${deck.length}`;
+        document.getElementById('cardProgress').style.width = `${((state.deckIdx) / deck.length) * 100}%`;
+        document.getElementById('deckKnowCnt').textContent = deck.filter(c => state.known.has(c.id)).length;
+        document.getElementById('deckLearnCnt').textContent = deck.filter(c => state.learning.has(c.id)).length;
+
+        cardInner.classList.toggle('flipped', state.flipped);
+
+        // Front & Back headers
+        document.getElementById('frontNum').textContent = `#${card.id}`;
+        document.getElementById('backNum').textContent = `#${card.id}`;
+        const badgesHtml = renderBadgesHTML(card);
+        document.getElementById('frontBadges').innerHTML = badgesHtml;
+        document.getElementById('backBadges').innerHTML = badgesHtml;
+
+        const isStar = state.starred.has(card.id);
+        ['frontStarBtn', 'backStarBtn'].forEach(id => {
+          const b = document.getElementById(id);
+          b.textContent = isStar ? '★' : '☆';
+          b.classList.toggle('starred', isStar);
+        });
+
+        // Front Content
+        const frontContent = document.getElementById('frontContent');
+        if (state.frontMode === 'text') {
+          frontContent.innerHTML = `
+            <div class="front-text-prompt">
+              <span class="epoch-tag">${card.section}</span>
+              <h2>${card.title}</h2>
+              <div style="font-size:13px;color:var(--text-muted);">Вспомни место, век и как выглядит</div>
+            </div>
+          `;
+        } else {
+          const fImgs = getFrontImages(card);
+          frontContent.innerHTML = `
+            <div class="card-images ${fImgs.length > 1 ? 'two-imgs' : 'one-img'}">
+              ${fImgs.map(src => `<div class="img-box"><img src="${src}" alt="Памятник" /></div>`).join('')}
+            </div>
+          `;
+        }
+
+        // Back Content
+        document.getElementById('backEpoch').textContent = card.section;
+        document.getElementById('backTitle').textContent = card.title;
+        document.getElementById('backPlace').textContent = `📍 ${card.place}`;
+        document.getElementById('backDate').textContent = `⏳ ${card.date}`;
+
+        const backImages = document.getElementById('backImages');
+        backImages.className = `card-images ${card.imgs.length > 1 ? 'two-imgs' : 'one-img'}`;
+        backImages.innerHTML = card.imgs.map(src => `<div class="img-box"><img src="${src}" alt="${card.title}" /></div>`).join('');
+
+        // Preload next 2 cards images
+        for (let k = 1; k <= 2; k++) {
+          const nxt = deck[state.deckIdx + k];
+          if (nxt) nxt.imgs.forEach(src => { const im = new Image(); im.src = src; });
+        }
+      }
+
+      function toggleStarCurrent(e) {
+        if (e) e.stopPropagation();
+        const card = state.deck[state.deckIdx];
+        if (!card) return;
+        if (state.starred.has(card.id)) state.starred.delete(card.id);
+        else state.starred.add(card.id);
+        persist();
+        renderCurrentCard();
+      }
+
+      document.getElementById('frontStarBtn').addEventListener('click', toggleStarCurrent);
+      document.getElementById('backStarBtn').addEventListener('click', toggleStarCurrent);
+
+      document.getElementById('frontZoomBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = state.deck[state.deckIdx];
+        if (!card) return;
+        const imgs = state.frontMode === 'text' ? card.imgs : getFrontImages(card);
+        openZoomModal(state.flipped ? `${card.id}. ${card.title}` : `Карточка #${card.id}`, imgs, state.flipped ? card : null);
+      });
+
+      document.getElementById('backZoomBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = state.deck[state.deckIdx];
+        if (!card) return;
+        openZoomModal(`${card.id}. ${card.title}`, card.imgs, card);
+      });
+
+      function flipCard() {
+        if (!state.deck[state.deckIdx]) return;
+        state.flipped = !state.flipped;
+        cardInner.classList.toggle('flipped', state.flipped);
+      }
+
+      document.getElementById('btnFlipCard').addEventListener('click', flipCard);
+
+      function markCard(know) {
+        const card = state.deck[state.deckIdx];
+        if (!card) return;
+        if (know) {
+          state.known.add(card.id);
+          state.learning.delete(card.id);
+        } else {
+          state.learning.add(card.id);
+          state.known.delete(card.id);
+        }
+        persist();
+
+        const dir = know ? 1 : -1;
+        cardMover.style.transform = `translateX(${dir * 115}%) rotate(${dir * 12}deg)`;
+        cardMover.style.opacity = '0';
+        setTimeout(() => {
+          state.deckIdx++;
+          state.flipped = false;
+          cardMover.classList.add('dragging');
+          cardMover.style.transform = 'translateX(0) rotate(0)';
+          cardMover.style.opacity = '1';
+          document.getElementById('stampKnow').style.opacity = '0';
+          document.getElementById('stampLearn').style.opacity = '0';
+          renderCurrentCard();
+          requestAnimationFrame(() => cardMover.classList.remove('dragging'));
+        }, 180);
+      }
+
+      document.getElementById('btnMarkKnow').addEventListener('click', () => markCard(true));
+      document.getElementById('btnMarkLearn').addEventListener('click', () => markCard(false));
+      document.getElementById('btnPrevCard').addEventListener('click', () => {
+        if (state.deckIdx > 0) {
+          state.deckIdx--;
+          state.flipped = false;
+          renderCurrentCard();
+        }
+      });
+
+      // Touch swipe & tap gestures on cardMover
+      let tStartX = 0, tStartY = 0, tDx = 0, isDragging = false, touchActive = false;
+
+      cardMover.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        if (e.target.closest('button')) return;
+        tStartX = e.touches[0].clientX;
+        tStartY = e.touches[0].clientY;
+        tDx = 0;
+        isDragging = false;
+        touchActive = true;
+      }, { passive: true });
+
+      cardMover.addEventListener('touchmove', (e) => {
+        if (!touchActive || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - tStartX;
+        const dy = e.touches[0].clientY - tStartY;
+        if (!isDragging) {
+          if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            isDragging = true;
+            cardMover.classList.add('dragging');
+          } else if (Math.abs(dy) > 16) {
+            touchActive = false;
+            return;
+          }
+        }
+        if (isDragging) {
+          tDx = dx;
+          cardMover.style.transform = `translateX(${dx}px) rotate(${dx * 0.045}deg)`;
+          const ratio = Math.min(1, Math.abs(dx) / 95);
+          document.getElementById('stampKnow').style.opacity = dx > 15 ? String(ratio) : '0';
+          document.getElementById('stampLearn').style.opacity = dx < -15 ? String(ratio) : '0';
+        }
+      }, { passive: true });
+
+      cardMover.addEventListener('touchend', (e) => {
+        if (!touchActive) return;
+        touchActive = false;
+        cardMover.classList.remove('dragging');
+        if (isDragging) {
+          if (tDx > 85) {
+            markCard(true);
+          } else if (tDx < -85) {
+            markCard(false);
+          } else {
+            cardMover.style.transform = 'translateX(0) rotate(0)';
+            document.getElementById('stampKnow').style.opacity = '0';
+            document.getElementById('stampLearn').style.opacity = '0';
+          }
+        }
+      });
+
+      cardMover.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        if (Math.abs(tDx) > 12) { tDx = 0; return; }
+        flipCard();
+      });
+
+      // ================= QUIZ MODE =================
+      const quizBody = document.getElementById('quizBody');
+      const quizTypeSelect = document.getElementById('quizTypeSelect');
+      quizTypeSelect.addEventListener('change', nextQuizQuestion);
+
+      function nextQuizQuestion() {
+        const pool = getFilteredCards();
+        if (pool.length < 2) {
+          quizBody.innerHTML = `
+            <div class="state-card">
+              <div class="big-emoji">🎯</div>
+              <h2>Мало карточек для теста</h2>
+              <p>Нужно хотя бы 2 карточки в выбранном фильтре.</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Prefer unlearned cards 65% of the time if available
+        const unlearned = pool.filter(c => !state.known.has(c.id));
+        const targetPool = (unlearned.length > 0 && Math.random() < 0.7) ? unlearned : pool;
+        const answer = targetPool[Math.floor(Math.random() * targetPool.length)];
+
+        let qType = quizTypeSelect.value;
+        if (qType === 'mix') qType = Math.random() < 0.6 ? 'title' : 'meta';
+
+        // Pick 3 smart distractors from same section first, then rest of ALL_CARDS
+        const sameSection = ALL_CARDS.filter(c => c.id !== answer.id && c.section === answer.section);
+        const others = ALL_CARDS.filter(c => c.id !== answer.id && c.section !== answer.section);
+        let distractorCandidates = shuffleArray(sameSection).concat(shuffleArray(others));
+
+        // Ensure unique option text
+        const usedTexts = new Set([qType === 'title' ? answer.title : answer.meta]);
+        const distractors = [];
+        for (const cand of distractorCandidates) {
+          const txt = qType === 'title' ? cand.title : cand.meta;
+          if (!usedTexts.has(txt)) {
+            usedTexts.add(txt);
+            distractors.push(cand);
+          }
+          if (distractors.length === 3) break;
+        }
+
+        const options = shuffleArray([answer, ...distractors]);
+        state.quizCurrent = { answer, options, qType };
+        state.quizAnswered = false;
+        renderQuiz();
+      }
+
+      function renderQuiz() {
+        const q = state.quizCurrent;
+        if (!q) return;
+        const c = q.answer;
+        const imgs = q.qType === 'meta' ? c.imgs : (state.frontMode === 'text' ? c.imgs : getFrontImages(c));
+
+        quizBody.innerHTML = `
+          <div class="quiz-card">
+            <div class="card-top">
+              <span class="card-num-pill">${c.section}</span>
+              <div class="badges-group">${renderBadgesHTML(c)}</div>
+              <button class="zoom-pill" id="quizZoomBtn">🔍 Крупно</button>
+            </div>
+            <div class="quiz-visual">
+              ${imgs.map(src => `<div class="img-box"><img src="${src}" alt="Вопрос" /></div>`).join('')}
+            </div>
+            ${q.qType === 'meta' ? `<div class="quiz-prompt-title">${c.title}</div>` : ''}
+            <div class="quiz-question-label">${q.qType === 'title' ? 'Что это за памятник?' : 'Где находится и когда построен?'}</div>
+          </div>
+          <div class="quiz-options" id="quizOptions">
+            ${q.options.map((opt, idx) => `
+              <button class="opt-btn" data-id="${opt.id}">
+                <div>
+                  ${q.qType === 'title' ? opt.title : opt.place}
+                  ${q.qType === 'meta' ? `<span class="opt-sub">⏳ ${opt.date}</span>` : ''}
+                </div>
+                <span class="opt-icon"></span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="quizNextArea"></div>
+        `;
+
+        document.getElementById('quizZoomBtn').onclick = () => {
+          openZoomModal(state.quizAnswered ? `${c.id}. ${c.title}` : 'Иллюстрация вопроса', imgs, state.quizAnswered ? c : null);
+        };
+
+        document.getElementById('quizOptions').addEventListener('click', (e) => {
+          const btn = e.target.closest('.opt-btn');
+          if (!btn || state.quizAnswered) return;
+          state.quizAnswered = true;
+          const chosenId = Number(btn.dataset.id);
+          const isRight = chosenId === c.id;
+
+          if (isRight) {
+            state.quizStreak++;
+            state.known.add(c.id);
+            state.learning.delete(c.id);
+          } else {
+            state.quizStreak = 0;
+            state.learning.add(c.id);
+            state.known.delete(c.id);
+          }
+          persist();
+          updateFilterCounts();
+          document.getElementById('quizStreak').textContent = state.quizStreak;
+
+          document.querySelectorAll('#quizOptions .opt-btn').forEach(b => {
+            b.disabled = true;
+            const bid = Number(b.dataset.id);
+            if (bid === c.id) {
+              b.classList.add('correct');
+              b.querySelector('.opt-icon').textContent = '✓';
+            } else if (bid === chosenId && !isRight) {
+              b.classList.add('wrong');
+              b.querySelector('.opt-icon').textContent = '✗';
+            }
+          });
+
+          document.getElementById('quizNextArea').innerHTML = `
+            <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-bottom:8px;">
+              <strong>#${c.id}. ${c.title}</strong> — ${c.meta}
+            </div>
+            <button class="primary-btn" id="btnNextQuiz">Следующий вопрос →</button>
+          `;
+          document.getElementById('btnNextQuiz').onclick = nextQuizQuestion;
+        });
+      }
+
+      // ================= MATCH GAME =================
+      let matchInterval = null;
+      let matchStart = 0;
+      let matchSelected = null;
+      let matchRemaining = 0;
+
+      function updateBestMatchUI() {
+        document.getElementById('matchBest').textContent =
+          state.bestMatch ? `🏆 Рекорд: ${state.bestMatch.toFixed(1)} с` : '🏆 Рекорд: —';
+      }
+      updateBestMatchUI();
+
+      function startMatchGame() {
+        if (matchInterval) clearInterval(matchInterval);
+        const grid = document.getElementById('matchGrid');
+        const doneBox = document.getElementById('matchDoneBox');
+        doneBox.style.display = 'none';
+        grid.style.display = 'grid';
+
+        const pool = getFilteredCards();
+        if (pool.length < 4) {
+          grid.style.display = 'none';
+          doneBox.style.display = 'block';
+          doneBox.innerHTML = `
+            <div class="big-emoji">🧩</div>
+            <h2>Нужно минимум 4 карточки</h2>
+            <p>Выбери фильтр, где есть хотя бы 4 памятника.</p>
+          `;
+          return;
+        }
+
+        const picked = shuffleArray(pool).slice(0, 4);
+        const tiles = [];
+        picked.forEach(c => {
+          const imgSrc = state.frontMode === 'plan' && c.imgs.length > 1 ? c.imgs[1] : c.imgs[0];
+          tiles.push({ pairId: c.id, type: 'img', html: `<img src="${imgSrc}" alt="" />` });
+          tiles.push({ pairId: c.id, type: 'txt', html: `<div>${c.title}</div><div class="tile-meta">${c.date}</div>` });
+        });
+
+        const shuffledTiles = shuffleArray(tiles);
+        matchRemaining = picked.length;
+        matchSelected = null;
+
+        grid.innerHTML = shuffledTiles.map((t, i) => `
+          <button class="match-tile" data-idx="${i}" data-pair="${t.pairId}" data-type="${t.type}">
+            ${t.html}
+          </button>
+        `).join('');
+
+        matchStart = performance.now();
+        document.getElementById('matchTimer').textContent = '0.0';
+        matchInterval = setInterval(() => {
+          const sec = (performance.now() - matchStart) / 1000;
+          document.getElementById('matchTimer').textContent = sec.toFixed(1);
+        }, 100);
+      }
+
+      document.getElementById('btnNewMatch').addEventListener('click', startMatchGame);
+
+      document.getElementById('matchGrid').addEventListener('click', (e) => {
+        const tile = e.target.closest('.match-tile');
+        if (!tile || tile.classList.contains('matched')) return;
+
+        if (!matchSelected) {
+          matchSelected = tile;
+          tile.classList.add('selected');
+          return;
+        }
+
+        if (matchSelected === tile) {
+          tile.classList.remove('selected');
+          matchSelected = null;
+          return;
+        }
+
+        const isMatch = matchSelected.dataset.pair === tile.dataset.pair &&
+                        matchSelected.dataset.type !== tile.dataset.type;
+
+        if (isMatch) {
+          const prev = matchSelected;
+          matchSelected = null;
+          prev.classList.remove('selected');
+          prev.classList.add('matched');
+          tile.classList.add('matched');
+          matchRemaining--;
+
+          if (matchRemaining === 0) {
+            clearInterval(matchInterval);
+            const finalSec = (performance.now() - matchStart) / 1000;
+            document.getElementById('matchTimer').textContent = finalSec.toFixed(1);
+            let newRecord = false;
+            if (!state.bestMatch || finalSec < state.bestMatch) {
+              state.bestMatch = finalSec;
+              newRecord = true;
+              persist();
+              updateBestMatchUI();
+            }
+            setTimeout(() => {
+              document.getElementById('matchGrid').style.display = 'none';
+              const doneBox = document.getElementById('matchDoneBox');
+              doneBox.style.display = 'block';
+              doneBox.innerHTML = `
+                <div class="big-emoji">${newRecord ? '🏆' : '⚡'}</div>
+                <h2>Все пары собраны за ${finalSec.toFixed(1)} с!</h2>
+                <p>${newRecord ? 'Новый личный рекорд!' : `Лучший результат: ${state.bestMatch.toFixed(1)} с`}</p>
+                <button class="primary-btn" id="btnPlayMatchAgain">Сыграть ещё раунд</button>
+              `;
+              document.getElementById('btnPlayMatchAgain').onclick = startMatchGame;
+            }, 240);
+          }
+        } else {
+          const prev = matchSelected;
+          matchSelected = null;
+          prev.classList.remove('selected');
+          prev.classList.add('wrong');
+          tile.classList.add('wrong');
+          setTimeout(() => {
+            prev.classList.remove('wrong');
+            tile.classList.remove('wrong');
+          }, 340);
+        }
+      });
+
+      // ================= CHEATSHEET LIST =================
+      const searchInput = document.getElementById('searchInput');
+      const searchClear = document.getElementById('searchClear');
+      const listContainer = document.getElementById('listContainer');
+
+      function renderList() {
+        const q = searchInput.value.trim().toLowerCase();
+        searchClear.style.display = q ? 'block' : 'none';
+        const filtered = getFilteredCards().filter(c => {
+          if (!q) return true;
+          return (
+            String(c.id) === q ||
+            `#${c.id}` === q ||
+            c.title.toLowerCase().includes(q) ||
+            c.meta.toLowerCase().includes(q) ||
+            c.section.toLowerCase().includes(q)
+          );
+        });
+
+        if (filtered.length === 0) {
+          listContainer.innerHTML = `
+            <div class="state-card">
+              <div class="big-emoji">📭</div>
+              <h2>Ничего не найдено</h2>
+              <p>Попробуй изменить запрос или фильтр сверху.</p>
+            </div>
+          `;
+          return;
+        }
+
+        let curSec = '';
+        let html = '';
+        filtered.forEach(c => {
+          if (c.section !== curSec) {
+            curSec = c.section;
+            html += `<div class="section-divider">${curSec}</div>`;
+          }
+          const statusIcon = state.known.has(c.id) ? '<span style="color:var(--green);font-size:13px;">✓</span>' :
+                             state.learning.has(c.id) ? '<span style="color:var(--orange);font-size:13px;">●</span>' : '';
+          html += `
+            <div class="list-item" data-id="${c.id}">
+              <div class="list-thumb"><img src="${c.imgs[0]}" loading="lazy" alt="" /></div>
+              <div class="list-info">
+                <div class="list-title-row">
+                  <span class="list-num">#${c.id}</span>
+                  ${statusIcon}
+                  <span class="list-title">${c.title}</span>
+                </div>
+                <div class="list-sub">${c.meta}</div>
+              </div>
+              <div class="badges-group">${renderBadgesHTML(c)}</div>
+            </div>
+          `;
+        });
+        listContainer.innerHTML = html;
+      }
+
+      searchInput.addEventListener('input', renderList);
+      searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        renderList();
+      });
+
+      listContainer.addEventListener('click', (e) => {
+        const row = e.target.closest('.list-item');
+        if (!row) return;
+        const card = ALL_CARDS.find(c => c.id === Number(row.dataset.id));
+        if (card) openZoomModal(`${card.id}. ${card.title}`, card.imgs, card);
+      });
+
+      // ================= ZOOM MODAL =================
+      const zoomModal = document.getElementById('zoomModal');
+      const zoomBody = document.getElementById('zoomBody');
+      const zoomTabs = document.getElementById('zoomTabs');
+
+      function openZoomModal(title, imgs, fullCard) {
+        document.getElementById('zoomTitle').textContent = title;
+        let idx = 0;
+        let zoomed = false;
+
+        function draw() {
+          zoomBody.innerHTML = `
+            <div class="zoom-img-wrap ${zoomed ? 'zoomed' : ''}" id="zoomWrap">
+              <img src="${imgs[idx]}" alt="" />
+            </div>
+            ${fullCard ? `
+              <div style="text-align:center;color:#e2e8f0;font-size:13.5px;">
+                <div style="font-weight:700;margin-bottom:3px;">${fullCard.section} ${fullCard.s ? '· [С]' : ''} ${fullCard.e ? '· [Э]' : ''}</div>
+                <div>📍 ${fullCard.place} &nbsp;·&nbsp; ⏳ ${fullCard.date}</div>
+              </div>
+            ` : ''}
+          `;
+          document.getElementById('zoomWrap').onclick = () => {
+            zoomed = !zoomed;
+            draw();
+          };
+
+          let tabsHtml = `<button class="zoom-pill" id="btnToggleScale">${zoomed ? '🔎 Уменьшить' : '🔍 Увеличить 2×'}</button>`;
+          if (imgs.length > 1) {
+            imgs.forEach((_, i) => {
+              tabsHtml += `<button class="zoom-pill" data-zidx="${i}" style="${i === idx ? 'background:var(--accent);color:#fff;' : ''}">${i === 0 ? '📷 Фото' : '📐 План'}</button>`;
+            });
+          }
+          if (fullCard) {
+            const isS = state.starred.has(fullCard.id);
+            tabsHtml += `<button class="zoom-pill" id="btnZoomStar">${isS ? '★ В избранном' : '☆ В избранное'}</button>`;
+          }
+          zoomTabs.innerHTML = tabsHtml;
+
+          document.getElementById('btnToggleScale').onclick = () => { zoomed = !zoomed; draw(); };
+          zoomTabs.querySelectorAll('[data-zidx]').forEach(b => {
+            b.onclick = () => { idx = Number(b.dataset.zidx); zoomed = false; draw(); };
+          });
+          const zStar = document.getElementById('btnZoomStar');
+          if (zStar) {
+            zStar.onclick = () => {
+              if (state.starred.has(fullCard.id)) state.starred.delete(fullCard.id);
+              else state.starred.add(fullCard.id);
+              persist();
+              updateFilterCounts();
+              if (state.activeTab === 'Cards') renderCurrentCard();
+              draw();
+            };
+          }
+        }
+
+        draw();
+        zoomModal.classList.add('open');
+      }
+
+      document.getElementById('zoomClose').addEventListener('click', () => zoomModal.classList.remove('open'));
+      zoomModal.addEventListener('click', (e) => {
+        if (e.target === zoomModal) zoomModal.classList.remove('open');
+      });
+
+      // ================= SETTINGS & OFFLINE =================
+      const settingsModal = document.getElementById('settingsModal');
+      document.getElementById('btnSettings').addEventListener('click', () => {
+        updateFilterCounts();
+        settingsModal.classList.add('open');
+      });
+      document.getElementById('settingsClose').addEventListener('click', () => settingsModal.classList.remove('open'));
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.classList.remove('open');
+      });
+
+      document.getElementById('btnResetProgress').addEventListener('click', () => {
+        if (!confirm('Сбросить прогресс изучения (Знаю / Повторить)? Избранное сохранится.')) return;
+        state.known.clear();
+        state.learning.clear();
+        persist();
+        updateFilterCounts();
+        onFilterChanged();
+      });
+
+      document.getElementById('btnDownloadOffline').addEventListener('click', async () => {
+        const btn = document.getElementById('btnDownloadOffline');
+        const st = document.getElementById('offlineStatus');
+        btn.disabled = true;
+        const allUrls = [];
+        ALL_CARDS.forEach(c => c.imgs.forEach(u => allUrls.push(u)));
+        let done = 0;
+        try {
+          const cache = await caches.open('arch-quiz-v1');
+          for (let i = 0; i < allUrls.length; i += 8) {
+            const batch = allUrls.slice(i, i + 8);
+            await Promise.all(batch.map(async (u) => {
+              const match = await cache.match(u);
+              if (!match) {
+                const resp = await fetch(u);
+                if (resp.ok) await cache.put(u, resp);
+              }
+              done++;
+            }));
+            st.textContent = `Загружено ${done} из ${allUrls.length}...`;
+          }
+          st.textContent = `✅ Все ${allUrls.length} фото и планов сохранены офлайн!`;
+          btn.textContent = 'Готово';
+        } catch (err) {
+          st.textContent = 'Не удалось сохранить офлайн-кэш в этом браузере.';
+          btn.disabled = false;
+        }
+      });
+
+      // ================= NAVIGATION TABS =================
+      document.querySelectorAll('.tab-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          state.activeTab = tab;
+          document.querySelectorAll('.tab-item').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+          document.getElementById(`view${tab}`).classList.add('active');
+
+          // Hide front-mode bar on List view to save vertical space
+          document.getElementById('frontModeBar').style.display = (tab === 'List') ? 'none' : 'grid';
+
+          if (matchInterval && tab !== 'Match') clearInterval(matchInterval);
+          if (tab === 'Cards') renderCurrentCard();
+          if (tab === 'Quiz') { if (!state.quizCurrent) nextQuizQuestion(); }
+          if (tab === 'Match') startMatchGame();
+          if (tab === 'List') renderList();
+        });
+      });
+
+      // Init
+      rebuildDeck(true);
+      renderCurrentCard();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
